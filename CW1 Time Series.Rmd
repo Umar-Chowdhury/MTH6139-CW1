@@ -1,0 +1,93 @@
+
+---
+title: CW1 Time Series
+subtitle: "Forecasting the USD to GBP Exchange Rate with Prophet"
+author: "Umar Chowdhury"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: spacelab
+    highlight: tango
+---
+ 
+```{r, echo=FALSE}
+# This code will display the QMUL logo at the top right of the page
+# Do not change this code
+htmltools::img(src = knitr::image_uri("images/QMlogo.png"),
+               alt = 'logo',
+               style = 'position:absolute; top:0; right:0; padding:10px; width:20%;')
+```
+
+
+# Introduction
+
+In this project I apply Meta's Prophet forecasting model to the USD to GBP exchange rate. The aim is to analyse the data and produce a forecast for future values.
+
+## Loading the data
+
+```{r}
+exchangeRateData <- read.csv("DEXUSUK.csv")
+
+head(exchangeRateData)
+names(exchangeRateData)
+str(exchangeRateData)
+```
+
+## Preparing the data for Prophet
+
+```{r}
+exchange <- data.frame(
+  ds = as.Date(exchangeRateData$observation_date),
+  y = exchangeRateData$DEXUSUK
+)
+
+head(exchange)
+names(exchange)
+str(exchange)
+```
+
+## Plotting the series I chose
+
+```{r}
+plot(exchange$ds, exchange$y,
+     type = "l",
+     xlab = "Date",
+     ylab = "Exchange Rate",
+     main = "USD to GBP Exchange Rate")
+```
+
+The graph shows that the exchange rate changes over time and does not stay constant.
+
+## Prophet model
+
+```{r}
+library(prophet)
+
+model <- prophet(exchange)
+future <- make_future_dataframe(model, periods = 90)
+forecast <- predict(model, future)
+```
+
+## Here is a Forecast plot
+
+```{r}
+plot(model, forecast)
+```
+
+The forecast shows future exchange rate values together with uncertainty intervals.
+
+## Model components
+
+```{r}
+prophet_plot_components(model, forecast)
+```
+
+The component plots suggest that trend is the main feature of the model, while weekly effects appear to be relatively small in my opinion.
+
+## Conclusion
+
+Prophet provides a simple way to analyse and forecast the USD to GBP exchange rate.
+
+
